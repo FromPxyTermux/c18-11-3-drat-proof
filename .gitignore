@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.o
+proof_c18_11_3/enum_top5
+proof_c18_11_3/proofs/*.drat
+frontier_mcp/frontier_engine
+frontier_mcp/data/
