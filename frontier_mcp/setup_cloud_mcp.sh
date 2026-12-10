@@ -10,6 +10,7 @@ fi
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_DIR="/home/antigravity/math-quota-mcp"
 DATA_DIR="$APP_DIR/data"
+PROOF_DIR="$APP_DIR/exact_c18_11_3_proof"
 BENCH_DIR="/home/antigravity/conjecture-bench"
 CFG_DIR="/home/antigravity/.gemini/config"
 CFG_FILE="$CFG_DIR/mcp_config.json"
@@ -19,12 +20,15 @@ if [[ ! -x "$PYTHON_BIN" ]]; then
   PYTHON_BIN="$(command -v python3)"
 fi
 
-echo "[1/5] Checking Python MCP SDK..."
+echo "[1/7] Checking Python MCP SDK & PySAT (CaDiCaL + RC2 MaxSAT)..."
 if ! "$PYTHON_BIN" -c "from mcp.server.mcpserver import MCPServer" 2>/dev/null; then
   pip install --quiet mcp
 fi
+if ! "$PYTHON_BIN" -c "from pysat.solvers import Cadical195; from pysat.examples.rc2 import RC2" 2>/dev/null; then
+  pip install --quiet python-sat
+fi
 
-echo "[2/5] Preparing ConjectureBench dataset..."
+echo "[2/7] Preparing ConjectureBench dataset..."
 if [[ ! -d "$BENCH_DIR" ]]; then
   if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     gh repo clone bespokelabsai/conjecture-bench "$BENCH_DIR" -- --depth=1
@@ -33,13 +37,13 @@ if [[ ! -d "$BENCH_DIR" ]]; then
   fi
 fi
 
-echo "[3/5] Installing & compiling C++ (-O3) frontier search engine..."
-mkdir -p "$APP_DIR" "$DATA_DIR/witnesses"
+echo "[3/7] Installing & compiling C++20 (-O3 -pthread) frontier search engine..."
+mkdir -p "$APP_DIR" "$DATA_DIR/witnesses" "$PROOF_DIR"
 cp "$SKILL_ROOT/scripts/frontier_engine.cpp" "$APP_DIR/frontier_engine.cpp"
 cp "$SKILL_ROOT/scripts/server.py" "$APP_DIR/server.py"
 g++ -O3 -std=c++20 -march=native -pthread "$APP_DIR/frontier_engine.cpp" -o "$APP_DIR/frontier_engine"
 
-echo "[4/5] Restoring saved frontier checkpoints (if missing)..."
+echo "[4/7] Restoring saved frontier checkpoints & C(18,11,3)=10 proof suite..."
 if [[ ! -f "$DATA_DIR/frontier_state.json" ]] && [[ -f "$SKILL_ROOT/references/frontier_state.json" ]]; then
   cp "$SKILL_ROOT/references/frontier_state.json" "$DATA_DIR/frontier_state.json"
 fi
@@ -49,8 +53,39 @@ fi
 if [[ -d "$SKILL_ROOT/references/witnesses" ]]; then
   cp -n "$SKILL_ROOT/references/witnesses/"*.json "$DATA_DIR/witnesses/" 2>/dev/null || true
 fi
+for f in enum_top5.cpp prove_and_verify_c18_11_3.py; do
+  if [[ -f "$SKILL_ROOT/scripts/$f" ]] && [[ ! -f "$PROOF_DIR/$f" ]]; then
+    cp "$SKILL_ROOT/scripts/$f" "$PROOF_DIR/$f"
+  fi
+done
+if [[ -f "$SKILL_ROOT/references/top5_orbits.txt" ]] && [[ ! -f "$PROOF_DIR/top5_orbits.txt" ]]; then
+  cp "$SKILL_ROOT/references/top5_orbits.txt" "$PROOF_DIR/top5_orbits.txt"
+fi
+if [[ -f "$SKILL_ROOT/references/c18_11_3_drat_certificate.json" ]] && [[ ! -f "$PROOF_DIR/certificate_summary.json" ]]; then
+  cp "$SKILL_ROOT/references/c18_11_3_drat_certificate.json" "$PROOF_DIR/certificate_summary.json"
+fi
 
-echo "[5/5] Registering math-quota-verifier in $CFG_FILE..."
+echo "[5/7] Checking CaDiCaL CLI & drat-trim SAT proof verifier..."
+if ! command -v cadical >/dev/null 2>&1; then
+  sudo apt-get update -qq && sudo apt-get install -y -qq cadical
+fi
+if [[ ! -x "/tmp/drat-trim/drat-trim" ]] && ! command -v drat-trim >/dev/null 2>&1; then
+  git clone --depth=1 https://github.com/marijnheule/drat-trim.git /tmp/drat-trim
+  gcc -O3 /tmp/drat-trim/drat-trim.c -o /tmp/drat-trim/drat-trim
+fi
+
+echo "[6/7] Checking Lean 4 & Lake (elan stable toolchain)..."
+export PATH="$HOME/.elan/bin:$PATH"
+if ! command -v lean >/dev/null 2>&1; then
+  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain stable
+  if ! grep -q '.elan/bin' "$HOME/.bashrc" 2>/dev/null; then
+    echo 'export PATH="$HOME/.elan/bin:$PATH"' >> "$HOME/.bashrc"
+  fi
+fi
+lean --version
+lake --version
+
+echo "[7/7] Registering math-quota-verifier in $CFG_FILE..."
 mkdir -p "$CFG_DIR"
 "$PYTHON_BIN" - "$CFG_FILE" "$PYTHON_BIN" "$APP_DIR/server.py" <<'PY'
 import json, sys
@@ -72,4 +107,4 @@ data["mcpServers"]["math-quota-verifier"] = {
 cfg_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 PY
 
-echo "Cloud MCP setup complete."
+echo "Cloud MCP + SAT/DRAT + Lean 4 setup complete."
