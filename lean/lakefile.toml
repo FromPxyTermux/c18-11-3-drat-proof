@@ -1,0 +1,22 @@
+name = "c18_11_3"
+defaultTargets = ["C18_11_3_Upper", "C18_11_3_Lemma1", "C18_11_3_OrbitsData", "C18_11_3_Orbits", "C18_11_3_DoubleLex"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "C18_11_3_Upper"
+
+[[lean_lib]]
+name = "C18_11_3_Lemma1"
+
+[[lean_lib]]
+name = "C18_11_3_OrbitsData"
+
+[[lean_lib]]
+name = "C18_11_3_Orbits"
+
+[[lean_lib]]
+name = "C18_11_3_DoubleLex"
