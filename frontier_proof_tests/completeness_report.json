@@ -1,0 +1,46 @@
+{
+  "phi_list_30_20_3_6": {
+    "status": "UNSAT",
+    "verified": true,
+    "solve_time": 2.553,
+    "trim_time": 1.626,
+    "drat_bytes": 2168381,
+    "cnf_sha256": "b0b9639aaffac90d1800032bff6046597f950bba47fe20ac2fdc5ad0a4c5e0f9",
+    "drat_sha256": "a076d551db40ee2ac319e2007a04334874650ac6c75583a6e35bb545a00bb660",
+    "num_vars": 27230,
+    "num_clauses": 83445,
+    "num_blocked_images": 1
+  },
+  "phi_list_30_20_3_6_neg_control_sat": true,
+  "tutte_berge_30_20_3_6": {
+    "num_canonical_orbits": 1,
+    "canonical": [
+      [
+        "3:5",
+        "5:5",
+        "6:5",
+        "24:5",
+        "40:5",
+        "48:5"
+      ]
+    ]
+  },
+  "tutte_berge_32_24_4_7": {
+    "num_canonical_orbits": 1,
+    "canonical": [
+      [
+        "1:8",
+        "6:4",
+        "10:4",
+        "12:4",
+        "48:4",
+        "80:4",
+        "96:4"
+      ]
+    ]
+  },
+  "phi_list_32_24_4_7": {
+    "status": "TIMEOUT_OR_ERR",
+    "error": "Command '['cadical', '--binary', '/home/antigravity/FromPxyTermux/c18-11-3-drat-proof/frontier_proof_tests/c33_25_5_L10/phi_list.cnf', '/home/antigravity/FromPxyTermux/c18-11-3-drat-proof/frontier_proof_tests/c33_25_5_L10/phi_list.drat']' timed out after 120 seconds"
+  }
+}

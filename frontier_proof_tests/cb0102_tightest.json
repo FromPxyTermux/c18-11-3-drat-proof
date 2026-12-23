@@ -1,0 +1,10 @@
+{
+  "n": 9,
+  "m": 2,
+  "connected": false,
+  "sum_imbalances": 2,
+  "max_eg_deficit": 0,
+  "best_k": 1,
+  "imbalances": [1,1],
+  "edges": [[2,4],[4,8]]
+}

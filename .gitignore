@@ -6,3 +6,7 @@ proof_c18_11_3/proofs/*.drat
 frontier_mcp/frontier_engine
 frontier_mcp/data/
 lean/.lake/
+frontier_proof_tests/enum_links
+frontier_proof_tests/book_ramsey_test
+frontier_proof_tests/test_cb0102
+frontier_proof_tests/**/*.drat

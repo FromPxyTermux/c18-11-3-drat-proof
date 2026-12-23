@@ -29,5 +29,27 @@ Every main theorem and certificate depends **strictly on standard Lean axioms** 
 ```bash
 cd lean
 lake exe cache get   # fetches precompiled Mathlib v4.36.0 oleans
-lake build           # builds and kernel-checks all 5 targets + prints axioms
+lake build           # builds and kernel-checks all 8 targets + prints axioms
 ```
+
+---
+
+## New Frontier Formalizations: $C(33, 25, 5) \ge 11$ and $C(31, 21, 4) \ge 11$
+
+Three additional zero-`sorry`, zero-`native_decide`, zero-`bv_decide` Lean 4 (v4.36.0) modules extend the formalization to two open La Jolla Covering Repository lower bounds (`bespokelabsai/conjecture-bench` status `"open"` as of 2026-07-23; double-checked against literature as of 2026-12-23):
+
+| Module | Theorems / Scope | Axioms |
+|---|---|---|
+| `CoveringCommon.lean` | Reusable covering-design primitives: `IsCovering`, `extend_to_card`, `link_covering`, `covering_t1`, `sum_deg_eq`, `schonheim_step`, `exists_exact_deg`, `reindexFinset` | `[propext, Classical.choice, Quot.sound]` |
+| `C33_25_5_Lower.lean` | **Complete pure Lean 4 proof** of $C(33, 25, 5) \ge 11$ (`CoveringDesign.C33_25_5.C33_25_5_no_covering_10`): Schönheim chain, unique `(32,24,4,7)` link (`link_32_24_4_7_unique`), and full elementary contradiction with zero SAT/DRAT dependency | `[propext, Classical.choice, Quot.sound]` |
+| `C31_21_4_Reduction.lean` | **Complete Lean 4 reduction** for $C(31, 21, 4) \ge 11$: Schönheim chain, unique `(30,20,3,6)` link (`link_30_20_3_6_unique`, $K_3 \sqcup K_3 \times 5$), Class-wise Double-Lex soundness on `30 × 4` matrices (`exists_doubleLex_rep_4_30`), and end-to-end reduction (`covering10_reduces_to_canonical_ext`) | `[propext, Classical.choice, Quot.sound]` |
+
+### Verification Boundary for the New Bounds
+
+- **$C(33, 25, 5) \ge 11$** (`10 ≤ C(33,25,5) ≤ 12` $\to$ `11 ≤ C(33,25,5) ≤ 12`):
+  - **100% Lean 4 kernel-verified** in `C33_25_5_Lower.lean` (no external solver or DRAT proof required).
+  - Independently cross-checked by 6 `drat-trim` `s VERIFIED` certificates in `../frontier_proof_tests/c33_25_5_L10/`.
+- **$C(31, 21, 4) \ge 11$** (`10 ≤ C(31,21,4) ≤ 12` $\to$ `11 ≤ C(31,21,4) ≤ 12`):
+  - **Lean 4 kernel-verified** reduction in `C31_21_4_Reduction.lean` (Schönheim chain + unique link + Double-Lex soundness + `covering10_reduces_to_canonical_ext`).
+  - **Externally verified by `drat-trim` (`s VERIFIED`)** in `../frontier_proof_tests/c31_21_4_L10/`: zero-trust `phi_list.cnf` and dual-encoder `ext_000_enc{A,B}.cnf` refutations.
+

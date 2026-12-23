@@ -1,0 +1,62 @@
+{
+  "v": 33,
+  "k": 25,
+  "t": 5,
+  "L": 10,
+  "r": 7,
+  "link_params": [
+    32,
+    24,
+    4
+  ],
+  "schonheim_link_lb": 7,
+  "pigeonhole_lhs": 264,
+  "pigeonhole_rhs": 250,
+  "min_points_of_degree_r": 14,
+  "num_link_classes": 1,
+  "classes": [
+    [
+      "1:8",
+      "6:4",
+      "10:4",
+      "12:4",
+      "48:4",
+      "80:4",
+      "96:4"
+    ]
+  ],
+  "phi_ext": [
+    {
+      "orbit": 0,
+      "enc": {
+        "A": {
+          "status": "UNSAT",
+          "verified": true,
+          "solve_time": 1.021,
+          "trim_time": 0.816,
+          "drat_bytes": 154113,
+          "cnf_sha256": "3699b69cf9b5ad71dbcd5f14b82893c68b10f5a320c27c9a76b669e797ae1b73",
+          "drat_sha256": "95da9ee7493cd84d0db486fbce944b56f476e2b92e7d65e61d199d141b8a03ec",
+          "num_vars": 56554,
+          "num_clauses": 297455,
+          "num_uncov_tsets": 18432,
+          "num_groups": 7
+        },
+        "B": {
+          "status": "UNSAT",
+          "verified": true,
+          "solve_time": 1.759,
+          "trim_time": 1.287,
+          "drat_bytes": 184770,
+          "cnf_sha256": "85911f275998cd809004ccc473f4937798d44f81c898d3054dcdf81b27b22757",
+          "drat_sha256": "a1eb14f0d143a2f6eda9a8e2f84518a41f6ba1ba1d37472c628da316d32fc592",
+          "num_vars": 56464,
+          "num_clauses": 299297,
+          "num_uncov_tsets": 18432,
+          "num_groups": 7
+        }
+      }
+    }
+  ],
+  "all_ext_dual_verified_unsat": true
+}

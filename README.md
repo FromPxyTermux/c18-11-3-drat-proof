@@ -60,3 +60,26 @@ python3 -u proof_c18_11_3/prove_and_verify_c18_11_3.py
 - `proof_c18_11_3/certificate_summary.json` & `SHA256SUMS.drat.txt` — Per-orbit timing/size metrics, verified 10-block optimal design, and SHA-256 checksums of all 92 `.cnf` and `.drat` files.
 - `frontier_mcp/frontier_engine.cpp` & `server.py` — Upgraded C++20 multi-threaded frontier search engine and MCP server, plus verified witnesses in `frontier_mcp/witnesses/`.
 - `CONJECTURE_BENCH_CLAIM.md` — Ready-to-submit `bespokelabsai/conjecture-bench` claimed-result form entries.
+- `lean/` — Lean 4 (v4.36.0) kernel-verified formalizations (8 targets, zero `sorry`/`native_decide`/`bv_decide`, standard axioms only).
+- `frontier_proof_tests/` — Open-problem lower-bound proofs, DRAT certificates, completeness/control checks, and exploratory searches.
+
+---
+
+## New Open-Problem Results (Verified 2026-12-23)
+
+All targets below were cross-checked against `bespokelabsai/conjecture-bench`, `arXiv:2610.31696`, Brouwer's tables, and recent 2026 literature to exclude already-solved problems.
+
+1. **$C(33, 25, 5) \ge 11$** (`ljcr-c-33-25-5`: `10 ≤ C(33,25,5) ≤ 12` $\to$ `11 ≤ C(33,25,5) ≤ 12`):
+   - **Pure Lean 4 kernel-verified proof**: [`lean/C33_25_5_Lower.lean`](lean/C33_25_5_Lower.lean) (`C33_25_5_no_covering_10`, axioms `[propext, Classical.choice, Quot.sound]`, zero SAT/DRAT dependency).
+   - **Independent DRAT cross-check**: dual-encoder `Phi_ext` (`ext_000_enc{A,B}.cnf`) plus 4 Tutte–Berge link-completeness templates (`u0_5_1`, `u0_3_2_1`, `u1_3_1_1`, `u0_3_3_blocked`), all 6 `s VERIFIED` by `drat-trim` (plus unblocked negative control `SAT`).
+2. **$C(31, 21, 4) \ge 11$** (`ljcr-c-31-21-4`: `10 ≤ C(31,21,4) ≤ 12` $\to$ `11 ≤ C(31,21,4) ≤ 12`):
+   - **Lean 4 kernel-verified reduction**: [`lean/C31_21_4_Reduction.lean`](lean/C31_21_4_Reduction.lean) (`link_30_20_3_6_unique`, `exists_doubleLex_rep_4_30`, `covering10_reduces_to_canonical_ext`, axioms `[propext, Classical.choice, Quot.sound]`).
+   - **DRAT refutations**: zero-trust `phi_list.cnf` (`27,230` vars, `83,445` clauses, empty-list negative control `SAT`) and dual-encoder `ext_000_enc{A,B}.cnf`, all 3 `s VERIFIED` by `drat-trim`.
+3. **Reproducing checks** (`frontier_proof_tests/`):
+   - Binary `.drat` proofs and compiled C++ binaries are `.gitignore`d; `.cnf` formulas, source code, JSON summaries, and `SHA256SUMS.txt` are committed. Run `python3 frontier_proof_tests/verify_all.py` to re-verify Schönheim arithmetic, all 9 DRAT certificates (after regenerating `.drat` with `cadical`), positive/negative controls, and witness files.
+4. **Exploratory boundary results (no new bound claimed)**:
+   - `L = 11` probes (`probe_L11.py`): both `C(31,21,4)` and `C(33,25,5)` timed out at 60s.
+   - `C(24,16,4)` link `(23,15,3,7)` (`enum_links.cpp`): timed out at 60s at level `4/7` (`12,094` canonical partial states).
+   - Book Ramsey (`book_ramsey_test.cpp`): `R(B_4,B_10)` on $K_{28}$ best violation **`49`** (`red=29, blue=20`); `R(B_5,B_10)` on $K_{30}$ best violation **`54`** (`red=33, blue=21`).
+   - `cb-0102` (`test_cb0102.cpp`): `37,665,000` states evaluated across `n=6..26`, max EG deficit **`0`** (no counterexample found).
+

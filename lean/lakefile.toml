@@ -1,5 +1,5 @@
 name = "c18_11_3"
-defaultTargets = ["C18_11_3_Upper", "C18_11_3_Lemma1", "C18_11_3_OrbitsData", "C18_11_3_Orbits", "C18_11_3_DoubleLex"]
+defaultTargets = ["C18_11_3_Upper", "C18_11_3_Lemma1", "C18_11_3_OrbitsData", "C18_11_3_Orbits", "C18_11_3_DoubleLex", "CoveringCommon", "C33_25_5_Lower", "C31_21_4_Reduction"]
 
 [[require]]
 name = "mathlib"
@@ -20,3 +20,12 @@ name = "C18_11_3_Orbits"
 
 [[lean_lib]]
 name = "C18_11_3_DoubleLex"
+
+[[lean_lib]]
+name = "CoveringCommon"
+
+[[lean_lib]]
+name = "C33_25_5_Lower"
+
+[[lean_lib]]
+name = "C31_21_4_Reduction"

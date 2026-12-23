@@ -1,0 +1,68 @@
+{
+  "pos_7_4_2_L5": {
+    "A": {
+      "status": "SAT",
+      "verified": true,
+      "r": 2,
+      "uncov_tsets": 9
+    },
+    "B": {
+      "status": "SAT",
+      "verified": true,
+      "r": 2,
+      "uncov_tsets": 9
+    }
+  },
+  "pos_8_5_3_L8": {
+    "A": {
+      "status": "SAT",
+      "verified": true,
+      "r": 5,
+      "uncov_tsets": 17
+    },
+    "B": {
+      "status": "SAT",
+      "verified": true,
+      "r": 5,
+      "uncov_tsets": 17
+    }
+  },
+  "no_symbreak": {
+    "c33_25_5_L10_weakened": {
+      "status": "UNSAT",
+      "time": 11.67
+    },
+    "c31_21_4_L10_weakened": {
+      "status": "TIMEOUT",
+      "time": 30.02
+    }
+  },
+  "L12_L13": {
+    "31_21_4_L12": {
+      "status": "TIMEOUT",
+      "time": 20.02
+    },
+    "33_25_5_L12": {
+      "status": "TIMEOUT",
+      "time": 20.124
+    },
+    "ext_33_25_5_L12": {
+      "status": "TIMEOUT",
+      "time": 20.011
+    },
+    "ext_33_25_5_L13": {
+      "status": "SAT",
+      "verified": true,
+      "time": 17.0
+    },
+    "ext_31_21_4_L12": {
+      "status": "TIMEOUT",
+      "time": 20.008
+    },
+    "ext_31_21_4_L13": {
+      "status": "SAT",
+      "verified": true,
+      "time": 17.095
+    }
+  }
+}

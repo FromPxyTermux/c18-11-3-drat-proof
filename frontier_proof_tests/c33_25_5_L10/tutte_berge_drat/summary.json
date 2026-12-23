@@ -1,0 +1,66 @@
+{
+  "u0_5_1": {
+    "status": "UNSAT",
+    "verified": true,
+    "solve_time": 0.087,
+    "trim_time": 0.576,
+    "drat_bytes": 30271,
+    "cnf_sha256": "472015f210502f149dbc4b25d62430ba25c4f519a854b3a9add79a554bc5b4da",
+    "drat_sha256": "dd71e74744a168457ec4c1a66723c335fb1f95372af99b6aa1bd419f6af2b60f",
+    "num_vars": 4664,
+    "num_clauses": 9237
+  },
+  "u0_3_2_1": {
+    "status": "UNSAT",
+    "verified": true,
+    "solve_time": 0.019,
+    "trim_time": 0.121,
+    "drat_bytes": 4208,
+    "cnf_sha256": "54647a792beb34a98ced5f16919653427edfea266e406676ebdee7a78f0057a6",
+    "drat_sha256": "38425782b99529d6ad040af8b280efa48094d1c72c90e2875612305264846bf7",
+    "num_vars": 3080,
+    "num_clauses": 6060
+  },
+  "u1_3_1_1": {
+    "status": "UNSAT",
+    "verified": true,
+    "solve_time": 0.079,
+    "trim_time": 0.127,
+    "drat_bytes": 24300,
+    "cnf_sha256": "9e009570b093df2cf712dc371c0b0d1d781f4889642233e8fc434dde33f276d5",
+    "drat_sha256": "ee089511b349a2deab40690cd92dff38e444763c86f8123ee2d510abf5e52c48",
+    "num_vars": 4136,
+    "num_clauses": 8166
+  },
+  "u0_3_3_blocked": {
+    "status": "UNSAT",
+    "verified": true,
+    "solve_time": 0.051,
+    "trim_time": 0.126,
+    "drat_bytes": 38061,
+    "cnf_sha256": "e509a6fcee6b368407be021be8008a0bc1d3a5f603f74a8ff3790a8e0ce0dd07",
+    "drat_sha256": "ebddac0cbe76d062681c5360ab264047b174e6219d7db3c303873d87b62f7fd9",
+    "num_vars": 3608,
+    "num_clauses": 7132
+  },
+  "u0_3_3_unblocked_neg_control": {
+    "status": "SAT",
+    "s": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "e": {
+      "1,2": 4,
+      "1,3": 4,
+      "2,3": 4,
+      "4,5": 4,
+      "4,6": 4,
+      "5,6": 4
+    }
+  }
+}
