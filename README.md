@@ -60,7 +60,7 @@ python3 -u proof_c18_11_3/prove_and_verify_c18_11_3.py
 - `proof_c18_11_3/certificate_summary.json` & `SHA256SUMS.drat.txt` — Per-orbit timing/size metrics, verified 10-block optimal design, and SHA-256 checksums of all 92 `.cnf` and `.drat` files.
 - `frontier_mcp/frontier_engine.cpp` & `server.py` — Upgraded C++20 multi-threaded frontier search engine and MCP server, plus verified witnesses in `frontier_mcp/witnesses/`.
 - `CONJECTURE_BENCH_CLAIM.md` — Ready-to-submit `bespokelabsai/conjecture-bench` claimed-result form entries.
-- `lean/` — Lean 4 (v4.36.0) kernel-verified formalizations (8 targets, zero `sorry`/`native_decide`/`bv_decide`, standard axioms only).
+- `lean/` — Lean 4 (v4.36.0) kernel-verified formalizations (9 targets, zero `sorry`/`native_decide`/`bv_decide`, standard axioms only), including the self-contained `CircleCovering` library.
 - `frontier_proof_tests/` — Open-problem lower-bound proofs, DRAT certificates, completeness/control checks, and exploratory searches.
 
 ---
@@ -83,3 +83,15 @@ All targets below were cross-checked against `bespokelabsai/conjecture-bench`, `
    - Book Ramsey (`book_ramsey_test.cpp`): `R(B_4,B_10)` on $K_{28}$ best violation **`49`** (`red=29, blue=20`); `R(B_5,B_10)` on $K_{30}$ best violation **`54`** (`red=33, blue=21`).
    - `cb-0102` (`test_cb0102.cpp`): `37,665,000` states evaluated across `n=6..26`, max EG deficit **`0`** (no counterexample found).
 
+---
+
+## `lean/CircleCovering/` — Raikov's Theorem & Ju–Varga Circle Covering (Lean 4 / Mathlib v4.36.0)
+
+A self-contained, zero-`sorry`, zero-`admit`, zero-`native_decide`, zero-`bv_decide`, zero-custom-`axiom` Lean 4 library (2,372 lines across 5 files; all 18 headline theorems depend strictly on `[propext, Classical.choice, Quot.sound]`).
+
+- **`Raikov.lean`**: Formalizes Raikov's sumset measure inequality on `AddCircle T` (1939 — absent from Mathlib v4.36.0) via Dyson's $e$-transform (1945), $L^1$ translation continuity, Tonelli, and IVT, plus the iterated $r$-fold theorem `AddCircle.raikov_fin_sum`.
+- **`Dilation.lean`**: Dilate-image measurability, Lebesgue density expansion `AddCircle.tendsto_volume_nsmul_image` ($\mu(m \cdot A) \to T$), and preimage level-set double counting `AddCircle.sum_volume_levelSet`.
+- **`JuVarga.lean`**: Formalizes the Ju–Varga circle covering theorem (Muchen Ju, `arXiv:2612.13971`, Dec 8, 2026; Dániel Varga, `hexagon:2612.05757v1`, Dec 22, 2026), its asymmetric general-dilate extension (`AddCircle.generalized_ju_varga_covering`, `AddCircle.ju_varga_covering_general_dilate`), and a sharp **$r$-fold generalization** (`AddCircle.rfold_circle_covering`: for $r \ge 2$, $\mu(A) > T/(r+2)$, $\varepsilon_j \in \{\pm 1\}$, $|k| \ge 2$, $\sum_{j=0}^{r-1} \varepsilon_j A + k A = \mathrm{AddCircle}\ T$).
+- **`Sharpness.lean`**: Sharpness at $T/4$ (`openQuarterArc T`) and $T/(r+2)$ (`openArc T r`), plus matching discrete Kravitz-set lower bounds `kravitz_zmod_lower_bound` and `kravitz_rfold_zmod_lower_bound` in `ZMod p`.
+
+See [`lean/README.md`](lean/README.md) for the full theorem table and axiom audit.

@@ -29,7 +29,7 @@ Every main theorem and certificate depends **strictly on standard Lean axioms** 
 ```bash
 cd lean
 lake exe cache get   # fetches precompiled Mathlib v4.36.0 oleans
-lake build           # builds and kernel-checks all 8 targets + prints axioms
+lake build           # builds and kernel-checks all 9 targets + prints axioms
 ```
 
 ---
@@ -53,3 +53,29 @@ Three additional zero-`sorry`, zero-`native_decide`, zero-`bv_decide` Lean 4 (v4
   - **Lean 4 kernel-verified** reduction in `C31_21_4_Reduction.lean` (Schönheim chain + unique link + Double-Lex soundness + `covering10_reduces_to_canonical_ext`).
   - **Externally verified by `drat-trim` (`s VERIFIED`)** in `../frontier_proof_tests/c31_21_4_L10/`: zero-trust `phi_list.cnf` and dual-encoder `ext_000_enc{A,B}.cnf` refutations.
 
+---
+
+## `CircleCovering`: Raikov's Theorem & Ju–Varga Circle Covering (`AddCircle T`)
+
+A self-contained, Mathlib-v4.36.0-based Lean 4 library (**2,372 lines**, 0 errors, 0 warnings, zero `sorry` / `admit` / `native_decide` / `bv_decide` / custom `axiom`). It formalizes:
+
+1. **Raikov's sumset measure inequality on `AddCircle T` (1939)** — confirmed missing from Mathlib v4.36.0 (`rg` finds zero occurrences of `Raikov`/`Kneser` in Mathlib) — proved via Dyson's $e$-transform (1945), $L^1$ translation continuity, Tonelli, and IVT, together with the iterated $r$-fold theorem `AddCircle.raikov_fin_sum`.
+2. **Dilation measure, Lebesgue density expansion, and preimage level sets** on `AddCircle T`.
+3. **Ju–Varga circle covering theorem** (Muchen Ju, `arXiv:2612.13971`, Dec 8, 2026; Dániel Varga, `hexagon:2612.05757v1`, Dec 22, 2026), together with:
+   - an **asymmetric general-dilate extension** (`generalized_ju_varga_covering`, `ju_varga_covering_general_dilate`), and
+   - a **sharp $r$-fold generalization** (`rfold_circle_covering`: for $r \ge 2$, $\mu(A) > T/(r+2)$, $\varepsilon_j \in \{\pm 1\}$, $|k| \ge 2$, $\sum_{j=0}^{r-1} \varepsilon_j A + k A = \mathrm{AddCircle}\ T$).
+4. **Sharpness theorems** on `AddCircle T` (`openQuarterArc T` at $T/4$ and `openArc T r` at $T/(r+2)$) and discrete Kravitz-set lower bounds in `ZMod p`.
+
+### Modules & Headline Theorems
+
+| Module | Lines | Headline Theorems | Axioms |
+|---|---:|---|---|
+| `CircleCovering.lean` | 26 | Root module re-exporting `Raikov`, `Dilation`, `JuVarga`, `Sharpness` | — |
+| `CircleCovering/Raikov.lean` | 653 | `AddCircle.raikov_exists_measurable_subset`, `AddCircle.raikov_measure_add`, `AddCircle.raikov_inner_measure_add`, `AddCircle.raikov_fin_sum` | `[propext, Classical.choice, Quot.sound]` |
+| `CircleCovering/Dilation.lean` | 566 | `AddCircle.tendsto_volume_nsmul_image`, `AddCircle.sum_volume_levelSet` | `[propext, Classical.choice, Quot.sound]` |
+| `CircleCovering/JuVarga.lean` | 708 | `AddCircle.generalized_ju_varga_covering`, `AddCircle.ju_varga_covering_general_dilate`, `AddCircle.ju_varga_covering_circle`, `AddCircle.rfold_circle_covering`, `AddCircle.rfold_circle_covering_unit` | `[propext, Classical.choice, Quot.sound]` |
+| `CircleCovering/Sharpness.lean` | 419 | `AddCircle.volume_openQuarterArc`, `AddCircle.openQuarterArc_misses_half`, `AddCircle.volume_openArc`, `AddCircle.openArc_rfold_sub_two_misses`, `AddCircle.openArc_rfold_add_two_misses_zero`, `kravitz_zmod_lower_bound`, `kravitz_rfold_zmod_lower_bound` | `[propext, Classical.choice, Quot.sound]` |
+
+### Axiom Audit Summary
+
+All 18 headline theorems listed above were audited via `lake env lean --stdin` (`#print axioms`) after `lake build`: each depends strictly on `[propext, Classical.choice, Quot.sound]`.
