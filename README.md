@@ -60,7 +60,7 @@ python3 -u proof_c18_11_3/prove_and_verify_c18_11_3.py
 - `proof_c18_11_3/certificate_summary.json` & `SHA256SUMS.drat.txt` — Per-orbit timing/size metrics, verified 10-block optimal design, and SHA-256 checksums of all 92 `.cnf` and `.drat` files.
 - `frontier_mcp/frontier_engine.cpp` & `server.py` — Upgraded C++20 multi-threaded frontier search engine and MCP server, plus verified witnesses in `frontier_mcp/witnesses/`.
 - `CONJECTURE_BENCH_CLAIM.md` — Ready-to-submit `bespokelabsai/conjecture-bench` claimed-result form entries.
-- `lean/` — Lean 4 (v4.36.0) kernel-verified formalizations (9 targets, zero `sorry`/`native_decide`/`bv_decide`, standard axioms only), including the self-contained `CircleCovering` library.
+- `lean/` — Lean 4 (v4.36.0) kernel-verified formalizations (10 targets, zero `sorry`/`native_decide`/`bv_decide`, standard axioms only), including the self-contained `CircleCovering` and `CoveringFamilies` libraries.
 - `frontier_proof_tests/` — Open-problem lower-bound proofs, DRAT certificates, completeness/control checks, and exploratory searches.
 
 ---
@@ -73,8 +73,8 @@ All targets below were cross-checked against `bespokelabsai/conjecture-bench`, `
    - **Pure Lean 4 kernel-verified proof**: [`lean/C33_25_5_Lower.lean`](lean/C33_25_5_Lower.lean) (`C33_25_5_no_covering_10`, axioms `[propext, Classical.choice, Quot.sound]`, zero SAT/DRAT dependency).
    - **Independent DRAT cross-check**: dual-encoder `Phi_ext` (`ext_000_enc{A,B}.cnf`) plus 4 Tutte–Berge link-completeness templates (`u0_5_1`, `u0_3_2_1`, `u1_3_1_1`, `u0_3_3_blocked`), all 6 `s VERIFIED` by `drat-trim` (plus unblocked negative control `SAT`).
 2. **$C(31, 21, 4) \ge 11$** (`ljcr-c-31-21-4`: `10 ≤ C(31,21,4) ≤ 12` $\to$ `11 ≤ C(31,21,4) ≤ 12`):
-   - **Lean 4 kernel-verified reduction**: [`lean/C31_21_4_Reduction.lean`](lean/C31_21_4_Reduction.lean) (`link_30_20_3_6_unique`, `exists_doubleLex_rep_4_30`, `covering10_reduces_to_canonical_ext`, axioms `[propext, Classical.choice, Quot.sound]`).
-   - **DRAT refutations**: zero-trust `phi_list.cnf` (`27,230` vars, `83,445` clauses, empty-list negative control `SAT`) and dual-encoder `ext_000_enc{A,B}.cnf`, all 3 `s VERIFIED` by `drat-trim`.
+   - **Pure Lean 4 kernel-verified proof**: [`lean/CoveringFamilies/FamilyT4.lean`](lean/CoveringFamilies/FamilyT4.lean) (`C31_21_4_ge_11`, generalized to $\forall m \ge 3,\, C(6m+1, 4m+1, 4) \ge 11$, axioms `[propext, Classical.choice, Quot.sound]`, zero SAT/DRAT dependency; also supersedes `arXiv:2610.31696`'s SAT/DRAT proof of $C(25, 17, 4) \ge 11$).
+   - **Independent Lean reduction + DRAT cross-check**: [`lean/C31_21_4_Reduction.lean`](lean/C31_21_4_Reduction.lean) (`link_30_20_3_6_unique`, `exists_doubleLex_rep_4_30`, `covering10_reduces_to_canonical_ext`) plus zero-trust `phi_list.cnf` (`27,230` vars, `83,445` clauses, empty-list negative control `SAT`) and dual-encoder `ext_000_enc{A,B}.cnf`, all 3 `s VERIFIED` by `drat-trim`.
 3. **Reproducing checks** (`frontier_proof_tests/`):
    - Binary `.drat` proofs and compiled C++ binaries are `.gitignore`d; `.cnf` formulas, source code, JSON summaries, and `SHA256SUMS.txt` are committed. Run `python3 frontier_proof_tests/verify_all.py` to re-verify Schönheim arithmetic, all 9 DRAT certificates (after regenerating `.drat` with `cadical`), positive/negative controls, and witness files.
 4. **Exploratory boundary results (no new bound claimed)**:
@@ -95,3 +95,18 @@ A self-contained, zero-`sorry`, zero-`admit`, zero-`native_decide`, zero-`bv_dec
 - **`Sharpness.lean`**: Sharpness at $T/4$ (`openQuarterArc T`) and $T/(r+2)$ (`openArc T r`), plus matching discrete Kravitz-set lower bounds `kravitz_zmod_lower_bound` and `kravitz_rfold_zmod_lower_bound` in `ZMod p`.
 
 See [`lean/README.md`](lean/README.md) for the full theorem table and axiom audit.
+
+---
+
+## `lean/CoveringFamilies/` — Sharp Infinite Covering-Design Lower-Bound Families (Lean 4)
+
+A pure Lean 4 (v4.36.0) library (3,240 lines across 6 files; zero `sorry` / `admit` / `native_decide` / `bv_decide` / custom `axiom`; all 20 headline theorems depend strictly on `[propext, Classical.choice, Quot.sound]`):
+
+- **`LinkClassification.lean`**: Unified structural classification (`unique_link_structure`) for all $r \ge 6, m \ge 1$ of every $((2r-6)m, (2r-8)m, r-3, r)$-covering with minimum degree $\ge r-2$ into $r-6$ singleton-miss classes of size $2m$ plus $K_3 \sqcup K_3$ of multiplicity $m$.
+- **`FamilyT4.lean`**: $\forall m \ge 3,\; C(6m+1, 4m+1, 4) \ge 11$ (beats Schönheim $9$ by $+2$), including pure Lean 4 proofs of $C(19,13,4) \ge 11$, $C(25,17,4) \ge 11$, $C(31,21,4) \ge 11$, and $C(37,25,4) \ge 11$.
+- **`FamilyT5.lean`**: $\forall m \ge 2,\; C(8m+1, 6m+1, 5) \ge 11$ (beats Schönheim $10$ by $+1$), generalizing $C(33,25,5) \ge 11$ and covering $C(17,13,5)$, $C(25,19,5)$, $C(41,31,5)$.
+- **`FamilyT6.lean`**: $\forall m \ge 2,\; C(10m+1, 8m+1, 6) \ge 11$ (beats Schönheim $10$ by $+1$), covering $C(21,17,6)$, $C(31,25,6)$, $C(41,33,6)$.
+- **`Sharpness.lean`**: Conceptual threshold sharpness witnesses $C(13,9,4) \le 10$, $C(9,7,5) \le 9 \le 10$, and $C(11,9,6) \le 10$.
+
+See [`lean/README.md`](lean/README.md) for module details, line counts, and the 20-theorem axiom audit.
+

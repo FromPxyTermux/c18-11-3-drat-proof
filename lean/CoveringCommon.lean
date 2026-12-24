@@ -136,4 +136,31 @@ noncomputable def reindexFinset {ι : Type*} {F : Finset ι} {m : ℕ} (hcard : 
     Fin m ≃ F :=
   (Fintype.equivFinOfCardEq (by simp [hcard])).symm
 
+/-- Pad any `(V, k, t)`-covering with at most `L` blocks to a `Fin L`-indexed covering
+by repeating an existing block (requires `1 ≤ t ≤ |V|`). -/
+theorem pad_covering {α ι : Type*} [DecidableEq α]
+    {V : Finset α} {k t L : ℕ} {F : Finset ι} {B : ι → Finset α}
+    (hcov : IsCovering V k t F B) (_ht : 1 ≤ t) (htV : t ≤ V.card) (hFL : F.card ≤ L) :
+    ∃ B' : Fin L → Finset α, IsCovering V k t univ B' := by
+  classical
+  obtain ⟨T, _, hTV, hTc⟩ := extend_to_card (Finset.empty_subset V) (by simp) htV
+  obtain ⟨j₀, hj₀F, _⟩ := hcov.2 T hTV hTc
+  let e : Fin F.card ≃ F := reindexFinset rfl
+  let B' : Fin L → Finset α := fun i =>
+    if h : i.val < F.card then B (e ⟨i.val, h⟩).1 else B j₀
+  refine ⟨B', ?_, ?_⟩
+  · intro i _
+    dsimp [B']
+    split_ifs with h
+    · exact hcov.1 (e ⟨i.val, h⟩).1 (e ⟨i.val, h⟩).2
+    · exact hcov.1 j₀ hj₀F
+  · intro S hSV hSc
+    obtain ⟨j, hjF, hjS⟩ := hcov.2 S hSV hSc
+    let idx : Fin F.card := e.symm ⟨j, hjF⟩
+    have hlt : idx.val < L := lt_of_lt_of_le idx.isLt hFL
+    refine ⟨⟨idx.val, hlt⟩, mem_univ _, ?_⟩
+    have hEq : B' ⟨idx.val, hlt⟩ = B j := by
+      simp [B', idx.isLt, idx]
+    rwa [hEq]
+
 end CoveringDesign
