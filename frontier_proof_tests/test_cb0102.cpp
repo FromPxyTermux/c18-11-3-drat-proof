@@ -241,7 +241,7 @@ int main(int argc, char** argv) {
                     int a = 1 + (rng() % (n / 2));
                     for (int u = 0; u < a; ++u)
                         for (int v = a; v < n; ++v)
-                            if ((rng() % 100) < 40 + (u * 13) % 55) {
+                            if ((rng() % 100) < static_cast<uint64_t>(40 + (u * 13) % 55)) {
                                 adj[u] |= (1ULL << v);
                                 adj[v] |= (1ULL << u);
                             }
@@ -255,7 +255,7 @@ int main(int argc, char** argv) {
                         }
                     for (int u = 0; u < a; ++u)
                         for (int v = a; v < n; ++v)
-                            if ((rng() % 100) < 20 + (u * 29) % 70) {
+                            if ((rng() % 100) < static_cast<uint64_t>(20 + (u * 29) % 70)) {
                                 adj[u] |= (1ULL << v);
                                 adj[v] |= (1ULL << u);
                             }

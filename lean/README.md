@@ -22,7 +22,7 @@ Every main theorem and certificate depends **strictly on standard Lean axioms** 
   3. Exact $S_5 \times S_{17}$ classification of all valid top-half derived designs into **exactly 92 non-isomorphic canonical orbits** matching `../proof_c18_11_3/top5_orbits.txt` verbatim, together with the end-to-end reduction `covering9_reduces_to_orbits92`.
   4. Soundness of Class-wise Double-Lex symmetry breaking on the bottom $4 \times 17$ incidence matrix.
 - **Externally verified by `drat-trim` (`../proof_c18_11_3/`)**:
-  - The 92 DIMACS CNF encodings (`orbit_00.cnf` .. `orbit_91.cnf`) and their 92 binary DRAT UNSAT refutations (`294.54 MiB` total).
+  - The 92 DIMACS CNF encodings (`orbit_00.cnf` .. `orbit_91.cnf`) and their 92 binary DRAT UNSAT refutations (`32.71 MiB` total with exact Class-wise Double-Lex).
 
 ## Building
 

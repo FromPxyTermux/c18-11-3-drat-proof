@@ -7,13 +7,23 @@ if [[ ! -d "/home/antigravity" ]] && ! command -v agy-plugin-proxy >/dev/null 2>
   exit 1
 fi
 
-SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_DIR="/home/antigravity/math-quota-mcp"
 DATA_DIR="$APP_DIR/data"
 PROOF_DIR="$APP_DIR/exact_c18_11_3_proof"
 BENCH_DIR="/home/antigravity/conjecture-bench"
 CFG_DIR="/home/antigravity/.gemini/config"
 CFG_FILE="$CFG_DIR/mcp_config.json"
+
+resolve_src() {
+  for cand in "$@"; do
+    if [[ -e "$cand" ]]; then
+      echo "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
 
 PYTHON_BIN="/opt/pyenv/shims/python3"
 if [[ ! -x "$PYTHON_BIN" ]]; then
@@ -39,30 +49,32 @@ fi
 
 echo "[3/7] Installing & compiling C++20 (-O3 -pthread) frontier search engine..."
 mkdir -p "$APP_DIR" "$DATA_DIR/witnesses" "$PROOF_DIR"
-cp "$SKILL_ROOT/scripts/frontier_engine.cpp" "$APP_DIR/frontier_engine.cpp"
-cp "$SKILL_ROOT/scripts/server.py" "$APP_DIR/server.py"
+ENGINE_SRC="$(resolve_src "$REPO_ROOT/frontier_mcp/frontier_engine.cpp" "$REPO_ROOT/scripts/frontier_engine.cpp")"
+SERVER_SRC="$(resolve_src "$REPO_ROOT/frontier_mcp/server.py" "$REPO_ROOT/scripts/server.py")"
+cp "$ENGINE_SRC" "$APP_DIR/frontier_engine.cpp"
+cp "$SERVER_SRC" "$APP_DIR/server.py"
 g++ -O3 -std=c++20 -march=native -pthread "$APP_DIR/frontier_engine.cpp" -o "$APP_DIR/frontier_engine"
 
 echo "[4/7] Restoring saved frontier checkpoints & C(18,11,3)=10 proof suite..."
-if [[ ! -f "$DATA_DIR/frontier_state.json" ]] && [[ -f "$SKILL_ROOT/references/frontier_state.json" ]]; then
-  cp "$SKILL_ROOT/references/frontier_state.json" "$DATA_DIR/frontier_state.json"
+if [[ ! -f "$DATA_DIR/frontier_state.json" ]] && [[ -f "$REPO_ROOT/references/frontier_state.json" ]]; then
+  cp "$REPO_ROOT/references/frontier_state.json" "$DATA_DIR/frontier_state.json"
 fi
-if [[ ! -f "$DATA_DIR/ledger.json" ]] && [[ -f "$SKILL_ROOT/references/ledger.json" ]]; then
-  cp "$SKILL_ROOT/references/ledger.json" "$DATA_DIR/ledger.json"
+if [[ ! -f "$DATA_DIR/ledger.json" ]] && [[ -f "$REPO_ROOT/references/ledger.json" ]]; then
+  cp "$REPO_ROOT/references/ledger.json" "$DATA_DIR/ledger.json"
 fi
-if [[ -d "$SKILL_ROOT/references/witnesses" ]]; then
-  cp -n "$SKILL_ROOT/references/witnesses/"*.json "$DATA_DIR/witnesses/" 2>/dev/null || true
+if WITNESS_SRC="$(resolve_src "$REPO_ROOT/frontier_mcp/witnesses" "$REPO_ROOT/references/witnesses")"; then
+  cp -n "$WITNESS_SRC/"*.json "$DATA_DIR/witnesses/" 2>/dev/null || true
 fi
 for f in enum_top5.cpp prove_and_verify_c18_11_3.py; do
-  if [[ -f "$SKILL_ROOT/scripts/$f" ]] && [[ ! -f "$PROOF_DIR/$f" ]]; then
-    cp "$SKILL_ROOT/scripts/$f" "$PROOF_DIR/$f"
+  if SRC="$(resolve_src "$REPO_ROOT/proof_c18_11_3/$f" "$REPO_ROOT/scripts/$f")" && [[ ! -f "$PROOF_DIR/$f" ]]; then
+    cp "$SRC" "$PROOF_DIR/$f"
   fi
 done
-if [[ -f "$SKILL_ROOT/references/top5_orbits.txt" ]] && [[ ! -f "$PROOF_DIR/top5_orbits.txt" ]]; then
-  cp "$SKILL_ROOT/references/top5_orbits.txt" "$PROOF_DIR/top5_orbits.txt"
+if SRC="$(resolve_src "$REPO_ROOT/proof_c18_11_3/top5_orbits.txt" "$REPO_ROOT/references/top5_orbits.txt")" && [[ ! -f "$PROOF_DIR/top5_orbits.txt" ]]; then
+  cp "$SRC" "$PROOF_DIR/top5_orbits.txt"
 fi
-if [[ -f "$SKILL_ROOT/references/c18_11_3_drat_certificate.json" ]] && [[ ! -f "$PROOF_DIR/certificate_summary.json" ]]; then
-  cp "$SKILL_ROOT/references/c18_11_3_drat_certificate.json" "$PROOF_DIR/certificate_summary.json"
+if SRC="$(resolve_src "$REPO_ROOT/proof_c18_11_3/certificate_summary.json" "$REPO_ROOT/references/c18_11_3_drat_certificate.json")" && [[ ! -f "$PROOF_DIR/certificate_summary.json" ]]; then
+  cp "$SRC" "$PROOF_DIR/certificate_summary.json"
 fi
 
 echo "[5/7] Checking CaDiCaL CLI & drat-trim SAT proof verifier..."

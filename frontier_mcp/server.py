@@ -9,6 +9,8 @@ combinatorial search engine and independent Python witness verifier.
 from __future__ import annotations
 
 import json
+import os
+import re
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -23,8 +25,15 @@ DATA_DIR = BASE_DIR / "data"
 LEDGER_PATH = DATA_DIR / "ledger.json"
 FRONTIER_STATE_PATH = DATA_DIR / "frontier_state.json"
 WITNESS_DIR = DATA_DIR / "witnesses"
+COMMITTED_WITNESS_DIR = BASE_DIR / "witnesses"
 ENGINE_BIN = BASE_DIR / "frontier_engine"
-BENCH_FAMILIES_DIR = Path("/home/antigravity/conjecture-bench/problems/families")
+_ENV_BENCH = os.environ.get("CONJECTURE_BENCH_DIR")
+if _ENV_BENCH:
+    BENCH_FAMILIES_DIR = Path(_ENV_BENCH) / "problems/families"
+elif (BASE_DIR.parent / "conjecture-bench/problems/families").exists():
+    BENCH_FAMILIES_DIR = BASE_DIR.parent / "conjecture-bench/problems/families"
+else:
+    BENCH_FAMILIES_DIR = Path("/home/antigravity/conjecture-bench/problems/families")
 
 # Quota cost rates (1 unit = high-speed C++ evaluations)
 COVERING_ITERS_PER_UNIT = 100_000
@@ -559,7 +568,11 @@ def verify_saved_witness(problem_id: str) -> dict[str, Any]:
     Independently verify a saved best witness / near-witness using pure Python
     from scratch (no trust in the C++ search engine).
     """
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", problem_id):
+        return {"ok": False, "error": "非法的 problem_id"}
     path = WITNESS_DIR / f"{problem_id}.json"
+    if not path.exists():
+        path = COMMITTED_WITNESS_DIR / f"{problem_id}.json"
     if not path.exists():
         return {"ok": False, "error": f"暂无 {problem_id} 的保存构造"}
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -588,7 +601,8 @@ def verify_saved_witness(problem_id: str) -> dict[str, Any]:
         p = data["parameters"]
         n, d, w = p["n"], p["d"], p["w"]
         words = data["codewords"]
-        assert all(len(cw) == n and cw.count("1") == w for cw in words)
+        assert all(len(cw) == n and set(cw) <= {"0", "1"} and cw.count("1") == w for cw in words)
+        assert len(set(words)) == len(words), "duplicate codewords"
         bad_pairs = 0
         min_dist = n
         for i in range(len(words)):
@@ -614,6 +628,11 @@ def verify_saved_witness(problem_id: str) -> dict[str, Any]:
         s, t = p["s"], p["t"]
         adj = [int(h, 16) for h in data["red_adjacency_hex"]]
         n = len(adj)
+        for u in range(n):
+            assert 0 <= adj[u] < (1 << n), f"adjacency mask out of bounds at {u}"
+            assert ((adj[u] >> u) & 1) == 0, f"self-loop at vertex {u}"
+            for v in range(u + 1, n):
+                assert ((adj[u] >> v) & 1) == ((adj[v] >> u) & 1), f"asymmetric edge ({u}, {v})"
 
         def count_k(is_red: bool, k_size: int) -> int:
             masks = adj if is_red else [((1 << n) - 1) ^ (1 << u) ^ adj[u] for u in range(n)]

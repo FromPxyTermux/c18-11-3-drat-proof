@@ -19,6 +19,7 @@ import itertools
 import json
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -30,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from covering_prover import (
+    CADICAL_BIN,
     build_phi_ext,
     decode_ext_solution,
     parse_links_file,
@@ -52,7 +54,7 @@ def run_cadical_timed(cnf: CNF, cnf_path: Path, timeout_sec: int = 25):
     t0 = time.time()
     try:
         proc = subprocess.run(
-            ["cadical", str(cnf_path)],
+            [CADICAL_BIN, str(cnf_path)],
             capture_output=True, text=True, timeout=timeout_sec,
         )
     except subprocess.TimeoutExpired:
@@ -146,7 +148,7 @@ def check_known_L12_constructions():
                     cnf.append([-a, Z[q][j]])
                 cov.append(a)
             cnf.append(cov)
-        st, model, dt = run_cadical_timed(cnf, Path(f"/tmp/pos_{v}_{k}_{t}_L{L}.cnf"), timeout_sec=20)
+        st, model, dt = run_cadical_timed(cnf, Path(tempfile.gettempdir()) / f"pos_{v}_{k}_{t}_L{L}.cnf", timeout_sec=20)
         if st == "SAT":
             pos = {lit for lit in model if lit > 0}
             blks = [[q for q in range(v) if Z[q][j] in pos] for j in range(L)]
@@ -166,7 +168,7 @@ def check_known_L12_constructions():
     ]:
         cls = parse_links_file(lfile, r, v - 1, k - 1, t - 1)[0]
         cnf, X, n_unc, ng = build_phi_ext(v, k, t, L, r, cls, encoder="A", use_sym_break=True)
-        st, model, dt = run_cadical_timed(cnf, Path(f"/tmp/posext_{v}_{k}_{t}_L{L}.cnf"), timeout_sec=20)
+        st, model, dt = run_cadical_timed(cnf, Path(tempfile.gettempdir()) / f"posext_{v}_{k}_{t}_L{L}.cnf", timeout_sec=20)
         if st == "SAT":
             blks = decode_ext_solution(v, r, L, cls, X, model)
             ok, uncov = verify_covering_bruteforce(v, k, t, blks)
@@ -203,7 +205,7 @@ def main():
                     cnf.append([-a, Z[q][j]])
                 cov.append(a)
             cnf.append(cov)
-        st, model, dt = run_cadical_timed(cnf, Path(f"/tmp/small_{v}_{k}_{t}.cnf"), timeout_sec=10)
+        st, model, dt = run_cadical_timed(cnf, Path(tempfile.gettempdir()) / f"small_{v}_{k}_{t}.cnf", timeout_sec=10)
         if st == "SAT":
             pos = {lit for lit in model if lit > 0}
             blks = [[q for q in range(v) if Z[q][j] in pos] for j in range(L)]

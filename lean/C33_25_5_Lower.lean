@@ -229,28 +229,20 @@ private theorem no_three_matching_7 (adj : Fin 7 → Fin 7 → Prop)
             have ht_no : ∀ r ∈ R, r ≠ x → ¬ adj t r := by
               intro r hrR hrx htr
               have hr' := (hR' r).1 hrR
-              exact hnom' u w v x t r huw_e hvx htr (by
-                refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-                  first | exact huw | exact huw.symm | exact huv | exact huv.symm | exact hut | exact hut.symm
-                        | exact hvw | exact hvw.symm | exact hvt | exact hvt.symm | exact hwt | exact hwt.symm
-                        | exact hrx | exact hrx.symm
-                        | exact hx'.1 | exact hx'.1.symm | exact hx'.2.1 | exact hx'.2.1.symm
-                        | exact hx'.2.2.1 | exact hx'.2.2.1.symm | exact hx'.2.2.2 | exact hx'.2.2.2.symm
-                        | exact hr'.1 | exact hr'.1.symm | exact hr'.2.1 | exact hr'.2.1.symm
-                        | exact hr'.2.2.1 | exact hr'.2.2.1.symm | exact hr'.2.2.2 | exact hr'.2.2.2.symm)
+              exact hnom' u w v x t r huw_e hvx htr
+                ⟨huw, huv, hx'.1.symm, hut, hr'.1.symm,
+                 hvw.symm, hx'.2.2.1.symm, hwt, hr'.2.2.1.symm,
+                 hx'.2.1.symm, hvt, hr'.2.1.symm,
+                 hx'.2.2.2, hrx.symm, hr'.2.2.2.symm⟩
             by_cases htx : adj t x
             · have hv_no : ∀ r ∈ R, r ≠ x → ¬ adj v r := by
                 intro r hrR hrx hvr
                 have hr' := (hR' r).1 hrR
-                exact hnom' u w v r t x huw_e hvr htx (by
-                  refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-                    first | exact huw | exact huw.symm | exact huv | exact huv.symm | exact hut | exact hut.symm
-                          | exact hvw | exact hvw.symm | exact hvt | exact hvt.symm | exact hwt | exact hwt.symm
-                          | exact hrx | exact hrx.symm
-                          | exact hx'.1 | exact hx'.1.symm | exact hx'.2.1 | exact hx'.2.1.symm
-                          | exact hx'.2.2.1 | exact hx'.2.2.1.symm | exact hx'.2.2.2 | exact hx'.2.2.2.symm
-                          | exact hr'.1 | exact hr'.1.symm | exact hr'.2.1 | exact hr'.2.1.symm
-                          | exact hr'.2.2.1 | exact hr'.2.2.1.symm | exact hr'.2.2.2 | exact hr'.2.2.2.symm)
+                exact hnom' u w v r t x huw_e hvr htx
+                  ⟨huw, huv, hr'.1.symm, hut, hx'.1.symm,
+                   hvw.symm, hr'.2.2.1.symm, hwt, hx'.2.2.1.symm,
+                   hr'.2.1.symm, hvt, hx'.2.1.symm,
+                   hr'.2.2.2, hrx, hx'.2.2.2.symm⟩
               right; right
               exact two_iso x hxR fun p hpR hpx q hpq => by
                 rcases hmem4 q with hqR | hqu | hqv | hqw | hqt
@@ -317,25 +309,17 @@ private theorem no_three_matching_7 (adj : Fin 7 → Fin 7 → Prop)
         · obtain ⟨s, hsR, hsx, hts⟩ := htyz
           have hs' := (hR' s).1 hsR
           have hpw_no : ¬ adj p w := fun h =>
-            hnom' p w q x t s h hqx hts (by
-              refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-                first | exact hpq | exact hpq.symm | exact hpw | exact hpw.symm | exact hpt | exact hpt.symm
-                      | exact hqw | exact hqw.symm | exact hqt | exact hqt.symm | exact hwt | exact hwt.symm
-                      | exact hsx | exact hsx.symm
-                      | exact hx'.1 | exact hx'.1.symm | exact hx'.2.1 | exact hx'.2.1.symm
-                      | exact hx'.2.2.1 | exact hx'.2.2.1.symm | exact hx'.2.2.2 | exact hx'.2.2.2.symm
-                      | exact hs'.1 | exact hs'.1.symm | exact hs'.2.1 | exact hs'.2.1.symm
-                      | exact hs'.2.2.1 | exact hs'.2.2.1.symm | exact hs'.2.2.2 | exact hs'.2.2.2.symm)
+            hnom' p w q x t s h hqx hts
+              ⟨hpw, hpq, hx'.1.symm, hpt, hs'.1.symm,
+               hqw.symm, hx'.2.2.1.symm, hwt, hs'.2.2.1.symm,
+               hx'.2.1.symm, hqt, hs'.2.1.symm,
+               hx'.2.2.2, hsx.symm, hs'.2.2.2.symm⟩
           have hqw_no : ¬ adj q w := fun h =>
-            hnom' q w p x t s h hpx hts (by
-              refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-                first | exact hpq | exact hpq.symm | exact hpw | exact hpw.symm | exact hpt | exact hpt.symm
-                      | exact hqw | exact hqw.symm | exact hqt | exact hqt.symm | exact hwt | exact hwt.symm
-                      | exact hsx | exact hsx.symm
-                      | exact hx'.1 | exact hx'.1.symm | exact hx'.2.1 | exact hx'.2.1.symm
-                      | exact hx'.2.2.1 | exact hx'.2.2.1.symm | exact hx'.2.2.2 | exact hx'.2.2.2.symm
-                      | exact hs'.1 | exact hs'.1.symm | exact hs'.2.1 | exact hs'.2.1.symm
-                      | exact hs'.2.2.1 | exact hs'.2.2.1.symm | exact hs'.2.2.2 | exact hs'.2.2.2.symm)
+            hnom' q w p x t s h hpx hts
+              ⟨hqw, hpq.symm, hx'.2.1.symm, hqt, hs'.2.1.symm,
+               hpw.symm, hx'.2.2.1.symm, hwt, hs'.2.2.1.symm,
+               hx'.1.symm, hpt, hs'.1.symm,
+               hx'.2.2.2, hsx.symm, hs'.2.2.2.symm⟩
           left
           refine ⟨t, {w, y, z}, ?_, ?_, ?_⟩
           · simp [hyz, hy'.2.2.1.symm, hz'.2.2.1.symm]
@@ -463,46 +447,30 @@ private theorem no_three_matching_7 (adj : Fin 7 → Fin 7 → Prop)
             simp only [Finset.mem_insert, Finset.mem_singleton] at huT hvU
             rcases huT with hu | hu | hu <;> rcases hvU with hv | hv | hv
             · rw [hu, hv] at huv
-              exact hnom' a c b x d w huv hbx hdw (by
-                refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-                  first | exact hab | exact hab.symm | exact hcd | exact hcd.symm | exact hxw | exact hxw.symm
-                        | exact hca | exact hca.symm | exact hda | exact hda.symm
-                        | exact hcb | exact hcb.symm | exact hdb | exact hdb.symm
-                        | exact hx'.1 | exact hx'.1.symm | exact hx'.2.1 | exact hx'.2.1.symm
-                        | exact hx'.2.2.1 | exact hx'.2.2.1.symm | exact hx'.2.2.2 | exact hx'.2.2.2.symm
-                        | exact hw'.1 | exact hw'.1.symm | exact hw'.2.1 | exact hw'.2.1.symm
-                        | exact hw'.2.2.1 | exact hw'.2.2.1.symm | exact hw'.2.2.2 | exact hw'.2.2.2.symm)
+              exact hnom' a c b x d w huv hbx hdw
+                ⟨hca.symm, hab, hx'.1.symm, hda.symm, hw'.1.symm,
+                 hcb, hx'.2.2.1.symm, hcd, hw'.2.2.1.symm,
+                 hx'.2.1.symm, hdb.symm, hw'.2.1.symm,
+                 hx'.2.2.2, hxw, hw'.2.2.2.symm⟩
             · rw [hu, hv] at huv
-              exact hnom' a d b x c w huv hbx hcw (by
-                refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-                  first | exact hab | exact hab.symm | exact hcd | exact hcd.symm | exact hxw | exact hxw.symm
-                        | exact hca | exact hca.symm | exact hda | exact hda.symm
-                        | exact hcb | exact hcb.symm | exact hdb | exact hdb.symm
-                        | exact hx'.1 | exact hx'.1.symm | exact hx'.2.1 | exact hx'.2.1.symm
-                        | exact hx'.2.2.1 | exact hx'.2.2.1.symm | exact hx'.2.2.2 | exact hx'.2.2.2.symm
-                        | exact hw'.1 | exact hw'.1.symm | exact hw'.2.1 | exact hw'.2.1.symm
-                        | exact hw'.2.2.1 | exact hw'.2.2.1.symm | exact hw'.2.2.2 | exact hw'.2.2.2.symm)
+              exact hnom' a d b x c w huv hbx hcw
+                ⟨hda.symm, hab, hx'.1.symm, hca.symm, hw'.1.symm,
+                 hdb, hx'.2.2.2.symm, hcd.symm, hw'.2.2.2.symm,
+                 hx'.2.1.symm, hcb.symm, hw'.2.1.symm,
+                 hx'.2.2.1, hxw, hw'.2.2.1.symm⟩
             · rw [hu, hv] at huv; exact (hab_no w hwR' (Ne.symm hxw)).1 huv
             · rw [hu, hv] at huv
-              exact hnom' b c a x d w huv hax hdw (by
-                refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-                  first | exact hab | exact hab.symm | exact hcd | exact hcd.symm | exact hxw | exact hxw.symm
-                        | exact hca | exact hca.symm | exact hda | exact hda.symm
-                        | exact hcb | exact hcb.symm | exact hdb | exact hdb.symm
-                        | exact hx'.1 | exact hx'.1.symm | exact hx'.2.1 | exact hx'.2.1.symm
-                        | exact hx'.2.2.1 | exact hx'.2.2.1.symm | exact hx'.2.2.2 | exact hx'.2.2.2.symm
-                        | exact hw'.1 | exact hw'.1.symm | exact hw'.2.1 | exact hw'.2.1.symm
-                        | exact hw'.2.2.1 | exact hw'.2.2.1.symm | exact hw'.2.2.2 | exact hw'.2.2.2.symm)
+              exact hnom' b c a x d w huv hax hdw
+                ⟨hcb.symm, hab.symm, hx'.2.1.symm, hdb.symm, hw'.2.1.symm,
+                 hca, hx'.2.2.1.symm, hcd, hw'.2.2.1.symm,
+                 hx'.1.symm, hda.symm, hw'.1.symm,
+                 hx'.2.2.2, hxw, hw'.2.2.2.symm⟩
             · rw [hu, hv] at huv
-              exact hnom' b d a x c w huv hax hcw (by
-                refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-                  first | exact hab | exact hab.symm | exact hcd | exact hcd.symm | exact hxw | exact hxw.symm
-                        | exact hca | exact hca.symm | exact hda | exact hda.symm
-                        | exact hcb | exact hcb.symm | exact hdb | exact hdb.symm
-                        | exact hx'.1 | exact hx'.1.symm | exact hx'.2.1 | exact hx'.2.1.symm
-                        | exact hx'.2.2.1 | exact hx'.2.2.1.symm | exact hx'.2.2.2 | exact hx'.2.2.2.symm
-                        | exact hw'.1 | exact hw'.1.symm | exact hw'.2.1 | exact hw'.2.1.symm
-                        | exact hw'.2.2.1 | exact hw'.2.2.1.symm | exact hw'.2.2.2 | exact hw'.2.2.2.symm)
+              exact hnom' b d a x c w huv hax hcw
+                ⟨hdb.symm, hab.symm, hx'.2.1.symm, hcb.symm, hw'.2.1.symm,
+                 hda, hx'.2.2.2.symm, hcd.symm, hw'.2.2.2.symm,
+                 hx'.1.symm, hca.symm, hw'.1.symm,
+                 hx'.2.2.1, hxw, hw'.2.2.1.symm⟩
             · rw [hu, hv] at huv; exact (hab_no w hwR' (Ne.symm hxw)).2 huv
             · rw [hu, hv] at huv; exact (hcd_no x hxR hxw).1 (hsymm _ _ huv)
             · rw [hu, hv] at huv; exact (hcd_no x hxR hxw).2 (hsymm _ _ huv)
@@ -654,7 +622,7 @@ theorem link_32_24_4_7_unique {α : Type*} [DecidableEq α]
           exact this)
       simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
         show (0 : ℕ) ≠ 1 by decide, show (0 : ℕ) ≠ 2 by decide, show (1 : ℕ) ≠ 2 by decide,
-        or_self, not_false_eq_true, ↓reduceIte] at h
+        or_self, not_false_eq_true] at h
       rw [hV'] at h
       change 32 = V0.card + (V1.card + V2.card) at h
       omega
@@ -667,7 +635,7 @@ theorem link_32_24_4_7_unique {α : Type*} [DecidableEq α]
       rw [hsum_miss] at h
       simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
         show (0 : ℕ) ≠ 1 by decide, show (0 : ℕ) ≠ 2 by decide, show (1 : ℕ) ≠ 2 by decide,
-        or_self, not_false_eq_true, ↓reduceIte] at h
+        or_self, not_false_eq_true] at h
       have hs0 : ∑ q ∈ V0, (miss q).card = 0 := Finset.sum_eq_zero fun q hq => (Finset.mem_filter.1 hq).2
       have hs1 : ∑ q ∈ V1, (miss q).card = V1.card := by
         calc ∑ q ∈ V1, (miss q).card = ∑ _q ∈ V1, 1 := Finset.sum_congr rfl fun q hq => (Finset.mem_filter.1 hq).2

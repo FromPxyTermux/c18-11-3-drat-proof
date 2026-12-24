@@ -17,13 +17,14 @@ Verification Pipeline:
             (2b) Runs CaDiCaL with 5 bottom blocks (b = 10 total blocks, uncovered = 0)
                  on Orbit 0 and confirms SAT + 0 uncovered triples across all 816 triples!
   [Layer 3] Generates 92 standalone DIMACS CNF files (cnfs/orbit_00.cnf .. orbit_91.cnf),
-            runs `/usr/bin/cadical` to produce 92 binary DRAT proofs (proofs/orbit_XX.drat),
-            and verifies EVERY SINGLE PROOF with `/tmp/drat-trim/drat-trim` (`s VERIFIED`).
+            runs `cadical` to produce 92 binary DRAT proofs (proofs/orbit_XX.drat),
+            and verifies EVERY SINGLE PROOF with `drat-trim` (`s VERIFIED`).
 """
 from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -35,8 +36,8 @@ from pysat.formula import CNF
 PROOF_DIR = Path(__file__).resolve().parent
 CNF_DIR = PROOF_DIR / "cnfs"
 DRAT_DIR = PROOF_DIR / "proofs"
-CADICAL_BIN = os.environ.get("CADICAL_BIN", "cadical")
-DRAT_TRIM_BIN = os.environ.get("DRAT_TRIM_BIN", "drat-trim" if subprocess.run(["which", "drat-trim"], capture_output=True).returncode == 0 else "/tmp/drat-trim/drat-trim")
+CADICAL_BIN = os.environ.get("CADICAL_BIN") or shutil.which("cadical") or "cadical"
+DRAT_TRIM_BIN = os.environ.get("DRAT_TRIM_BIN") or shutil.which("drat-trim") or "/tmp/drat-trim/drat-trim"
 CPP_ORBITS_PATH = PROOF_DIR / "top5_orbits.txt"
 WITNESS_U3_PATH = PROOF_DIR.parent / "frontier_mcp" / "witnesses" / "ljcr-c-18-11-3.json"
 
@@ -167,20 +168,26 @@ def enumerate_orbits_independent_python() -> tuple[list[int], list[list[int]]]:
 # Unified DIMACS Builder for Bottom `num_bot` Blocks on {1..17}
 # ============================================================================
 def add_lex_ge(cnf: CNF, litsA: list[int], litsB: list[int], top_id: int) -> int:
-    prev_eq = None
-    for a, b in zip(litsA, litsB):
-        top_id += 1
-        eq = top_id
-        if prev_eq is None:
-            cnf.append([a, -b])
-            cnf.append([-eq, a, -b])
-            cnf.append([-eq, -a, b])
-        else:
-            cnf.append([-prev_eq, a, -b])
-            cnf.append([-eq, prev_eq])
-            cnf.append([-eq, a, -b])
-            cnf.append([-eq, -a, b])
-        prev_eq = eq
+    L = len(litsA)
+    if L == 0:
+        return top_id
+    cnf.append([litsA[0], -litsB[0]])
+    if L == 1:
+        return top_id
+    top_id += 1
+    prev_eq = top_id
+    # (litsA[0] == litsB[0]) => prev_eq
+    cnf.append([-litsA[0], -litsB[0], prev_eq])
+    cnf.append([litsA[0], litsB[0], prev_eq])
+    for i in range(1, L):
+        a, b = litsA[i], litsB[i]
+        cnf.append([-prev_eq, a, -b])
+        if i + 1 < L:
+            top_id += 1
+            eq = top_id
+            cnf.append([-prev_eq, -a, -b, eq])
+            cnf.append([-prev_eq, a, b, eq])
+            prev_eq = eq
     return top_id
 
 
@@ -424,7 +431,7 @@ def main():
     print("\n=== [Layer 3] Generating & drat-trim Verifying All 92 Binary DRAT Proofs ===")
     t_d0 = time.time()
     results = []
-    with ProcessPoolExecutor(max_workers=2) as ex:
+    with ProcessPoolExecutor(max_workers=int(os.environ.get("WORKERS", min(os.cpu_count() or 2, 4)))) as ex:
         futs = [ex.submit(solve_and_verify_single_orbit, (idx, orb)) for idx, orb in enumerate(py_orbits)]
         for fut in as_completed(futs):
             res = fut.result()

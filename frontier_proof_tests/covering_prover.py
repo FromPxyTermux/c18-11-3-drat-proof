@@ -24,6 +24,8 @@ import hashlib
 import itertools
 import json
 import math
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -35,7 +37,8 @@ from pysat.card import CardEnc, EncType
 from pysat.formula import CNF, IDPool
 from pysat.solvers import Cadical195
 
-DRAT_TRIM = "/tmp/drat-trim/drat-trim"
+CADICAL_BIN = os.environ.get("CADICAL_BIN") or shutil.which("cadical") or "cadical"
+DRAT_TRIM = os.environ.get("DRAT_TRIM_BIN") or shutil.which("drat-trim") or "/tmp/drat-trim/drat-trim"
 
 
 def schonheim(v: int, k: int, t: int) -> int:
@@ -383,7 +386,7 @@ def run_cadical_and_drat_trim(
 ) -> Dict[str, object]:
     t0 = time.time()
     proc = subprocess.run(
-        ["cadical", "--binary", str(cnf_path), str(drat_path)],
+        [CADICAL_BIN, "--binary", str(cnf_path), str(drat_path)],
         capture_output=True,
         text=True,
         timeout=timeout_sec,
@@ -575,7 +578,7 @@ def prove_cell(
             p_cnf = out_dir / f"pos_L{pos_control_L}_enc{enc}.cnf"
             cnf_p.to_file(str(p_cnf))
             try:
-                proc = subprocess.run(["cadical", str(p_cnf)], capture_output=True, text=True, timeout=30)
+                proc = subprocess.run([CADICAL_BIN, str(p_cnf)], capture_output=True, text=True, timeout=30)
                 if proc.returncode == 10:
                     model = [int(x) for ln in proc.stdout.splitlines() if ln.startswith("v ") for x in ln[2:].split() if x != "0"]
                     blks = decode_ext_solution(v, r, pos_control_L, classes[0], X_p, model)

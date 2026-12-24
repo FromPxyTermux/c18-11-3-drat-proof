@@ -10,7 +10,7 @@
 
 using namespace std;
 
-int main() {
+int main(int argc, char** argv) {
     auto t0 = chrono::steady_clock::now();
     // 26 subsets of {0,1,2,3,4} of size >= 2
     vector<int> subs;
@@ -120,7 +120,12 @@ int main() {
     cout << "*** EXACT NON-ISOMORPHIC 5x18 TOP-HALF CONFIGURATIONS (S_5 x S_17 orbits): "
          << canon_orbits.size() << " *** (elapsed " << dt << "s)\n";
 
-    ofstream out("/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/c0d484ca-93c3-4f97-8ebb-878a52bf6007/scratch/top5_orbits.txt");
+    const string out_path = (argc > 1) ? argv[1] : "top5_orbits.txt";
+    ofstream out(out_path);
+    if (!out.is_open()) {
+        cerr << "Error: cannot open " << out_path << " for writing\n";
+        return 1;
+    }
     for (const auto& orb : canon_orbits) {
         // Print 17 column masks in 0..31
         bool first = true;
@@ -133,5 +138,6 @@ int main() {
         }
         out << "\n";
     }
+    cout << "Wrote " << canon_orbits.size() << " orbits to " << out_path << "\n";
     return 0;
 }

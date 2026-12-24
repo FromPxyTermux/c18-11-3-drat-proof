@@ -3,7 +3,7 @@
 This repository contains:
 1. **`proof_c18_11_3/` — Complete DRAT-Verified Proof Closing `ljcr-c-18-11-3` ($C(18, 11, 3) = 10$)**:
    Resolves the open covering design problem $9 \le C(18, 11, 3) \le 10$ from Dan Gordon's [La Jolla Covering Repository](https://ljcr.dmgordon.org/cover/show_cover.php?v=18&k=11&t=3) and [`bespokelabsai/conjecture-bench`](https://github.com/bespokelabsai/conjecture-bench) (`problems/families/ljcr-covering-designs/records.json`).
-   - **Lower bound ($C(18, 11, 3) > 9$)**: Certified by exact $S_5 \times S_{17}$ canonical derived-design decomposition (**92 canonical top-half orbits**, cross-checked by independent C++ backtracking and Python Bron-Kerbosch maximal-clique enumerators) + **92/92 binary DRAT refutations** (`294.54 MiB` total) independently verified (`s VERIFIED`) by `drat-trim`.
+   - **Lower bound ($C(18, 11, 3) > 9$)**: Certified by exact $S_5 \times S_{17}$ canonical derived-design decomposition (**92 canonical top-half orbits**, cross-checked by independent C++ backtracking and Python Bron-Kerbosch maximal-clique enumerators) + **92/92 binary DRAT refutations** (`32.71 MiB` total with exact Class-wise Double-Lex; earlier weakened-lex run was `294.54 MiB`) independently verified (`s VERIFIED`) by `drat-trim`.
    - **Upper bound ($C(18, 11, 3) \le 10$)**: Explicit 10-block $(18, 11, 3)$-covering covering all $\binom{18}{3} = 816$ triples (`0` uncovered), plus an extremal 9-block near-covering leaving only **`3` uncovered triples** (`[2,14,16]`, `[10,14,16]`, `[14,16,18]`).
 2. **`frontier_mcp/` — Multi-Threaded C++20 Combinatorial Frontier Search Engine & MCP Server**:
    - Upgrades `frontier_engine.cpp` (`-O3 -std=c++20 -march=native -pthread`) with cyclic/block-circulant group symmetry seeding, conflict-directed Tabu search, Ryser $2 \times 2$ degree-preserving matrix switches, 9-bit SOS-DP exact 4-column LNS re-synthesis, and upper-bound-capped Clique-Tabu ILS.
@@ -40,7 +40,7 @@ Requirements: Python 3.10+, `pip install python-sat`, `g++` (C++20), `cadical`, 
 
 ```bash
 # 1. Optional: re-run the C++20 S_5 x S_17 canonical orbit enumerator (~1.2s)
-g++ -O3 -std=c++20 proof_c18_11_3/enum_top5.cpp -o /tmp/enum_top5 && /tmp/enum_top5
+g++ -O3 -std=c++20 proof_c18_11_3/enum_top5.cpp -o /tmp/enum_top5 && /tmp/enum_top5 /tmp/top5_orbits.txt
 
 # 2. Run the 3-layer verification pipeline (~6 min on 2 cores, faster on more cores):
 #    - Layer 1: Independent pure-Python Bron-Kerbosch enumeration cross-check (92 orbits)
@@ -76,7 +76,7 @@ All targets below were cross-checked against `bespokelabsai/conjecture-bench`, `
    - **Pure Lean 4 kernel-verified proof**: [`lean/CoveringFamilies/FamilyT4.lean`](lean/CoveringFamilies/FamilyT4.lean) (`C31_21_4_ge_11`, generalized to $\forall m \ge 3,\, C(6m+1, 4m+1, 4) \ge 11$, axioms `[propext, Classical.choice, Quot.sound]`, zero SAT/DRAT dependency; also supersedes `arXiv:2610.31696`'s SAT/DRAT proof of $C(25, 17, 4) \ge 11$).
    - **Independent Lean reduction + DRAT cross-check**: [`lean/C31_21_4_Reduction.lean`](lean/C31_21_4_Reduction.lean) (`link_30_20_3_6_unique`, `exists_doubleLex_rep_4_30`, `covering10_reduces_to_canonical_ext`) plus zero-trust `phi_list.cnf` (`27,230` vars, `83,445` clauses, empty-list negative control `SAT`) and dual-encoder `ext_000_enc{A,B}.cnf`, all 3 `s VERIFIED` by `drat-trim`.
 3. **Reproducing checks** (`frontier_proof_tests/`):
-   - Binary `.drat` proofs and compiled C++ binaries are `.gitignore`d; `.cnf` formulas, source code, JSON summaries, and `SHA256SUMS.txt` are committed. Run `python3 frontier_proof_tests/verify_all.py` to re-verify Schönheim arithmetic, all 9 DRAT certificates (after regenerating `.drat` with `cadical`), positive/negative controls, and witness files.
+   - Binary `.drat` proofs and compiled C++ binaries are `.gitignore`d; `.cnf` formulas, source code, JSON summaries, and `SHA256SUMS.txt` are committed. Run `python3 frontier_proof_tests/verify_all.py` to check Schönheim arithmetic, committed `.cnf` SHA-256 checksums, controls, and witnesses, or pass `--regenerate-drat` to regenerate and `drat-trim`-verify all 9 `.drat` certificates.
 4. **Exploratory boundary results (no new bound claimed)**:
    - `L = 11` probes (`probe_L11.py`): both `C(31,21,4)` and `C(33,25,5)` timed out at 60s.
    - `C(24,16,4)` link `(23,15,3,7)` (`enum_links.cpp`): timed out at 60s at level `4/7` (`12,094` canonical partial states).

@@ -41,6 +41,6 @@
   },
   "phi_list_32_24_4_7": {
     "status": "TIMEOUT_OR_ERR",
-    "error": "Command '['cadical', '--binary', '/home/antigravity/FromPxyTermux/c18-11-3-drat-proof/frontier_proof_tests/c33_25_5_L10/phi_list.cnf', '/home/antigravity/FromPxyTermux/c18-11-3-drat-proof/frontier_proof_tests/c33_25_5_L10/phi_list.drat']' timed out after 120 seconds"
+    "error": "Command '['cadical', '--binary', 'frontier_proof_tests/c33_25_5_L10/phi_list.cnf', 'frontier_proof_tests/c33_25_5_L10/phi_list.drat']' timed out after 120 seconds"
   }
 }

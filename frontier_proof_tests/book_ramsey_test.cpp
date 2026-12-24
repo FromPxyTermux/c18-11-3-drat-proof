@@ -64,8 +64,6 @@ static bool scan_1block_circulant(int N, int m, int n, const std::string& out_pa
         for (int i = 0; i < h; ++i) {
             if ((s >> i) & 1ULL) row0 |= orb[i];
         }
-        int deg_r = __builtin_popcountll(row0);
-        int deg_b = N - 1 - deg_r;
         // Sound necessary condition:
         // Wait: if deg_r < m, red B_m impossible; if deg_b < n, blue B_n impossible.
         // Sum of common red neighbors over red edges <= (m-1)*deg_r? No, just check row0 directly!
@@ -287,7 +285,6 @@ static bool scan_2block_circulant(int k, int m, int n, const std::string& out_pa
                         uint32_t C = canon_C[ci];
                         uint32_t bC = (~C) & kmask;
                         uint32_t nC = neg_table[C];
-                        uint32_t nbC = (~nC) & kmask;
                         bool ok = true;
                         for (int c = 0; c < k; ++c) {
                             uint32_t rnC = rot_k(nC, c);

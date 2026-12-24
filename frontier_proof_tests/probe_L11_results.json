@@ -1,12 +1,12 @@
 {
   "c31_21_4_L11_ext_r6": {
     "status": "TIMEOUT_OR_ERR",
-    "error": "Command '['cadical', '--binary', '/home/antigravity/FromPxyTermux/c18-11-3-drat-proof/frontier_proof_tests/c31_21_4_L11/ext_000_L11_encA.cnf', '/home/antigravity/FromPxyTermux/c18-11-3-drat-proof/frontier_proof_tests/c31_21_4_L11/ext_000_L11_encA.drat']' timed out after 60 seconds",
+    "error": "Command '['cadical', '--binary', 'frontier_proof_tests/c31_21_4_L11/ext_000_L11_encA.cnf', 'frontier_proof_tests/c31_21_4_L11/ext_000_L11_encA.drat']' timed out after 60 seconds",
     "elapsed": 60.006
   },
   "c33_25_5_L11_ext_r7": {
     "status": "TIMEOUT_OR_ERR",
-    "error": "Command '['cadical', '--binary', '/home/antigravity/FromPxyTermux/c18-11-3-drat-proof/frontier_proof_tests/c33_25_5_L11/ext_000_L11_encA.cnf', '/home/antigravity/FromPxyTermux/c18-11-3-drat-proof/frontier_proof_tests/c33_25_5_L11/ext_000_L11_encA.drat']' timed out after 60 seconds",
+    "error": "Command '['cadical', '--binary', 'frontier_proof_tests/c33_25_5_L11/ext_000_L11_encA.cnf', 'frontier_proof_tests/c33_25_5_L11/ext_000_L11_encA.drat']' timed out after 60 seconds",
     "elapsed": 60.013
   }
 }

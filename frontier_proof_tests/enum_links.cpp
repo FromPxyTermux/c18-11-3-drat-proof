@@ -388,7 +388,6 @@ struct Solver {
         for (int j = 0; j < r; ++j) {
             std::set<State> next_set;
             int bit = 1 << j;
-            int rem_after = r - (j + 1);
             for (const auto& st : layer) {
                 int K = (int)st.size();
                 // Choose x[0..K-1] with 0 <= x[i] <= cap[i], sum(x) == c

@@ -29,6 +29,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from covering_prover import (
+    CADICAL_BIN,
+    DRAT_TRIM,
     build_phi_ext,
     decode_ext_solution,
     parse_links_file,
@@ -103,7 +105,7 @@ def probe_complement_template(v: int, k: int, t: int, L: int, max_zero: int, tim
     print(f"[direct ({v},{k},{t}) L={L} min_deg={r_min}] vars={cnf.nv} clauses={len(cnf.clauses)}")
     t0 = time.time()
     import subprocess
-    proc = subprocess.run(["cadical", "--binary", str(out_cnf), str(out_drat)], capture_output=True, text=True, timeout=timeout_sec)
+    proc = subprocess.run([CADICAL_BIN, "--binary", str(out_cnf), str(out_drat)], capture_output=True, text=True, timeout=timeout_sec)
     dt = round(time.time() - t0, 3)
     if proc.returncode == 10:
         # Extract model
@@ -118,7 +120,7 @@ def probe_complement_template(v: int, k: int, t: int, L: int, max_zero: int, tim
         return {"status": "SAT", "verified_covering": ok, "uncovered": uncov, "blocks": blks, "time": dt}
     elif proc.returncode == 20:
         # Verify with drat-trim!
-        tproc = subprocess.run(["/tmp/drat-trim/drat-trim", str(out_cnf), str(out_drat)], capture_output=True, text=True, timeout=180)
+        tproc = subprocess.run([DRAT_TRIM, str(out_cnf), str(out_drat)], capture_output=True, text=True, timeout=180)
         ver = ("s VERIFIED" in tproc.stdout) and (tproc.returncode == 0)
         print(f"  -> UNSAT! drat_verified={ver} ({dt}s)")
         return {"status": "UNSAT", "verified": ver, "time": dt, "cnf": str(out_cnf), "drat": str(out_drat)}
